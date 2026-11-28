@@ -1,0 +1,4 @@
+{% load static %}
+<img src="{% if profile.picture %}{{ profile.picture.url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+     alt="{{ profile.full_name }}"
+     class="shrink-0 rounded-full bg-gray-200 object-cover {{ size }}">

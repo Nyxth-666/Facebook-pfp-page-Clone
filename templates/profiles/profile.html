@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ profile.full_name }} | Facebook{% endblock %}
+{% block content %}
+
+<section class="overflow-hidden rounded-b-lg bg-white shadow-sm">
+  <div class="relative h-52 bg-linear-to-br from-fb to-green-500 bg-cover bg-center sm:h-80"
+       {% if profile.cover %}style="background-image: url('{{ profile.cover.url }}')"{% endif %}>
+    <form method="post" action="{% url 'profiles:upload' 'cover' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label class="absolute right-5 bottom-4 flex cursor-pointer items-center gap-2 rounded-md bg-gray-200 px-4 py-2 text-sm font-semibold transition hover:bg-gray-300">
+        📷 Edit cover photo
+        <input type="file" name="cover" accept="image/*" class="hidden" onchange="this.form.submit()">
+      </label>
+    </form>
+  </div>
+
+  <div class="-mt-12 flex flex-col items-center gap-4 px-4 pb-4 text-center sm:flex-row sm:items-end sm:px-7 sm:text-left">
+    <div class="relative shrink-0">
+      {% include 'profiles/_avatar.html' with size='size-32 border-4 border-white sm:size-42' %}
+      <form method="post" action="{% url 'profiles:upload' 'picture' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label title="Update profile picture"
+               class="absolute right-1 bottom-2 grid size-9 cursor-pointer place-items-center rounded-full bg-gray-200 transition hover:bg-gray-300">
+          📷
+          <input type="file" name="picture" accept="image/*" class="hidden" onchange="this.form.submit()">
+        </label>
+      </form>
+    </div>
+
+    <div class="flex-1 pb-1">
+      <h1 class="text-3xl font-bold">{{ profile.full_name }}</h1>
+      <p class="mt-1 text-muted">{{ friends|length }} friends</p>
+    </div>
+
+    <a href="{% url 'profiles:edit' %}"
+       class="rounded-md bg-fb px-4 py-2.5 font-semibold text-white transition hover:bg-fb-dark">✏️ Edit profile</a>
+  </div>
+
+  <nav class="flex gap-1 overflow-x-auto border-t border-line px-5">
+    <a href="#" class="border-b-4 border-fb px-4 py-4 font-semibold text-fb">Posts</a>
+    <a href="#" class="border-b-4 border-transparent px-4 py-4 font-semibold text-muted hover:bg-surface">About</a>
+    <a href="#" class="border-b-4 border-transparent px-4 py-4 font-semibold text-muted hover:bg-surface">Friends</a>
+    <a href="#" class="border-b-4 border-transparent px-4 py-4 font-semibold text-muted hover:bg-surface">Photos</a>
+  </nav>
+</section>
+
+<div class="mt-4 grid items-start gap-4 lg:grid-cols-[360px_1fr]">
+  <aside class="grid gap-4">
+    <section class="rounded-lg bg-white p-4 shadow-sm">
+      <h2 class="mb-3 text-xl font-bold">Intro</h2>
+      {% if profile.bio %}<p class="mb-3 text-center">{{ profile.bio }}</p>{% endif %}
+      <div class="space-y-2 text-[15px] text-muted">
+        {% if profile.works_at %}<div class="flex gap-2.5">💼 <span>Works at <b class="font-semibold text-[#050505]">{{ profile.works_at }}</b></span></div>{% endif %}
+        {% if profile.studied_at %}<div class="flex gap-2.5">🎓 <span>Studied at <b class="font-semibold text-[#050505]">{{ profile.studied_at }}</b></span></div>{% endif %}
+        {% if profile.lives_in %}<div class="flex gap-2.5">🏠 <span>Lives in <b class="font-semibold text-[#050505]">{{ profile.lives_in }}</b></span></div>{% endif %}
+        {% if profile.from_city %}<div class="flex gap-2.5">📍 <span>From <b class="font-semibold text-[#050505]">{{ profile.from_city }}</b></span></div>{% endif %}
+        {% if profile.relationship %}<div class="flex gap-2.5">❤️ <b class="font-semibold text-[#050505]">{{ profile.get_relationship_display }}</b></div>{% endif %}
+      </div>
+      <a href="{% url 'profiles:edit' %}"
+         class="mt-4 block rounded-md bg-gray-200 py-2 text-center font-semibold transition hover:bg-gray-300">Edit details</a>
+    </section>
+
+    <section class="rounded-lg bg-white p-4 shadow-sm">
+      <h2 class="mb-3 text-xl font-bold">Friends</h2>
+      <div class="grid grid-cols-3 gap-2.5">
+        {% for name in friends %}
+        <div class="text-[13px] font-semibold">
+          <div class="mb-1 grid aspect-square place-items-center rounded-lg bg-linear-to-br from-blue-300 to-fb text-2xl font-bold text-white">
+            {{ name|slice:":1" }}
+          </div>
+          {{ name }}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+
+  <main class="grid gap-4">
+    <section class="flex gap-2.5 rounded-lg bg-white p-4 shadow-sm">
+      {% include 'profiles/_avatar.html' with size='size-10' %}
+      <form method="post" action="{% url 'profiles:add_post' %}" class="grid flex-1 gap-2.5">
+        {% csrf_token %}
+        {{ post_form.content }}
+        <button type="submit"
+                class="justify-self-end rounded-md bg-fb px-6 py-2 font-semibold text-white transition hover:bg-fb-dark">Post</button>
+      </form>
+    </section>
+
+    {% for post in posts %}
+    <article class="rounded-lg bg-white p-4 shadow-sm">
+      <div class="mb-3 flex items-center gap-2.5">
+        {% include 'profiles/_avatar.html' with size='size-10' %}
+        <div>
+          <b class="block">{{ profile.full_name }}</b>
+          <small class="text-muted">{{ post.created_at|timesince }} ago</small>
+        </div>
+      </div>
+      <p class="whitespace-pre-wrap">{{ post.content }}</p>
+    </article>
+    {% empty %}
+    <section class="rounded-lg bg-white p-6 text-center text-muted shadow-sm">No posts yet. Share something above!</section>
+    {% endfor %}
+  </main>
+</div>
+{% endblock %}
